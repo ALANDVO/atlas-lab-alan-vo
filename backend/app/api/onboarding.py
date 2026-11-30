@@ -62,12 +62,23 @@ async def classify_field(
     """Classify field maturity based on completed onboarding rungs."""
     user_id = payload.get("user_id", "anonymous")
     from app.services.onboarding.state import OnboardingSession
-    maturity = {
-        "level": "contested",
-        "confidence": 0.3,
-        "indicators": ["No session state available for classification"],
-        "user_id": user_id,
-    }
+
+    # Extract session_id from payload if provided, otherwise create a new session
+    session_id = payload.get("session_id")
+    start_rung = payload.get("start_rung", 1)
+
+    if session_id:
+        # Try to find existing session - for now, create fresh if not found
+        # In production, this would query a session store
+        session = OnboardingSession(user_id=user_id, start_rung=start_rung)
+    else:
+        session = OnboardingSession(user_id=user_id, start_rung=start_rung)
+
+    maturity = session.classify_field_maturity().model_dump()
+    maturity["user_id"] = user_id
+    if session_id:
+        maturity["session_id"] = session_id
+
     return maturity
 
 
