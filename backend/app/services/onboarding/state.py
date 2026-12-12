@@ -13,6 +13,7 @@ from app.services.onboarding.engine import (
     FrameworkAssessment,
     FieldMaturity,
     LadderRung,
+    LADDER_RUNGS,
     DecodeMode,
 )
 
@@ -108,9 +109,9 @@ class OnboardingSession:
         
         # If only advanced rungs completed without foundation
         if 4 in completed and 1 not in completed:
-            gaps.insert(0, "Missing rung 1 motivation - foundational context lacking")
+            gaps.append("Missing rung 1 motivation - foundational context lacking")
         if 5 in completed and 2 not in completed:
-            gaps.insert(0, "Missing rung 2 vocabulary - core terms not established")
+            gaps.append("Missing rung 2 vocabulary - core terms not established")
         
         return FrameworkAssessment(
             user_id=self.user_id,
