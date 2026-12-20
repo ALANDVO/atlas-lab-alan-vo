@@ -43,16 +43,16 @@ async def assess_prerequisites(
 ):
     """Assess the user's prerequisite framework knowledge and recommend a starting rung."""
     user_id = payload.get("user_id", "anonymous")
-    from app.services.onboarding.engine import FrameworkAssessment
+    start_rung = payload.get("start_rung", 1)
+    from app.services.onboarding.state import OnboardingSession
 
-    assessment = FrameworkAssessment(
-        user_id=user_id,
-        assessed_at=datetime.now(timezone.utc).isoformat(),
-        framework_gaps=_determine_gaps(user_id),
-        readiness_score=round(_compute_readiness(user_id), 4),
-        recommended_starting_rung=_recommended_starting_rung(user_id),
-    )
-    return assessment
+    session = OnboardingSession(user_id=user_id, start_rung=start_rung)
+    assessment = session.assess_framework_gaps()
+    # Ensure user_id is included in the response
+    assessment_dict = assessment.model_dump()
+    if "user_id" not in assessment_dict:
+        assessment_dict["user_id"] = user_id
+    return assessment_dict
 
 
 @router.post("/classify", response_model=None, summary="Field maturity classification")
