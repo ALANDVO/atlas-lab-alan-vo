@@ -91,8 +91,8 @@ class OnboardingSession:
         for rung_num in sorted(completed):
             response = self.rung_responses.get(rung_num, {})
             # Simple readiness calculation based on completion
-            if rung_num >= 3:
-                readiness += 0.2
+            # Readiness increments per completed rung (1-5)
+            readiness += 0.2
         
         # Determine recommended starting rung
         if not completed:
